@@ -6,7 +6,7 @@ let html=await response.text();
 if(!html.includes('function submitVote()')||!html.includes('</body>'))throw new Error('catalog format');
 html=html.replace('onclick="submitVote()"','onclick="window.lumiSendVote ? window.lumiSendVote() : alert(\'雲端收票尚未載入，請重新整理\')"');
 html=html.replaceAll('localStorage.getItem(STORAGE_KEY)','localStorage.getItem(STORAGE_KEY + "-cloud")').replaceAll('localStorage.setItem(STORAGE_KEY,','localStorage.setItem(STORAGE_KEY + "-cloud",');
-html=html.replace('</body>','<script src="./online.js?v=1"><'+'/script></body>');
+html=html.replace('</body>','<script src="./online.js?v=2"><'+'/script></body>');
 document.open(); document.write(html); document.close();
 }catch(e){document.getElementById('loading').textContent='載入失敗，請確認網路後重試。';document.getElementById('retry').hidden=false;}})();
 </script></body></html>
