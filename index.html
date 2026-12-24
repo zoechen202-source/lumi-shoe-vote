@@ -6,6 +6,46 @@ let html=await response.text();
 if(!html.includes('function submitVote()')||!html.includes('</body>'))throw new Error('catalog format');
 html=html.replace('onclick="submitVote()"','onclick="window.lumiSendVote ? window.lumiSendVote() : alert(\'雲端收票尚未載入，請重新整理\')"');
 html=html.replaceAll('localStorage.getItem(STORAGE_KEY)','localStorage.getItem(STORAGE_KEY + "-cloud")').replaceAll('localStorage.setItem(STORAGE_KEY,','localStorage.setItem(STORAGE_KEY + "-cloud",');
+html=html.replace('</head>', `<style id="lumi-mobile-layout">
+@media (max-width: 767px) {
+  html { scroll-padding-top: 12px; }
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+  header { position: static !important; }
+  header > div:first-child { padding: 12px 12px 8px !important; gap: 8px !important; }
+  header h1 { font-size: 18px !important; line-height: 1.35 !important; }
+  header > div:nth-child(2) > div { padding: 10px 12px !important; gap: 8px !important; }
+  header > div:nth-child(2) > div > div:first-child { display:grid !important; grid-template-columns:minmax(90px, 1fr) minmax(0, 1.6fr); gap: 8px !important; align-items:center; width:100%; }
+  header label { font-size: 13px !important; line-height:1.45; }
+  #voterName, #familyCode { width:100% !important; min-width:0; min-height:44px; font-size:16px !important; }
+  #voterStatus, header > div:nth-child(2) > div > div:first-child > button { grid-column:1 / -1; }
+  header > div:nth-child(2) > div > div:first-child > button { min-height:44px; }
+  main { padding: 12px 10px !important; gap:16px !important; min-width:0; }
+  main > section, main > aside { min-width:0; width:100%; }
+  #categoryTabs { gap:6px !important; }
+  #searchInput { font-size:16px !important; min-height:44px; }
+  #productGrid { grid-template-columns:minmax(0,1fr) !important; gap:14px !important; }
+  #productGrid > * { min-width:0; width:100%; }
+  #productGrid img { max-width:100%; object-fit:contain !important; }
+  #productGrid input[type="checkbox"] { width:24px; height:24px; flex-shrink:0; }
+  #productGrid button { min-height:44px; }
+  main aside { scroll-margin-top:12px; }
+  .fixed.bottom-0 { padding-bottom:env(safe-area-inset-bottom, 0px); }
+  .fixed.bottom-0 > div { padding:8px 10px !important; gap:8px !important; }
+  .fixed.bottom-0 > div > div { gap:6px !important; min-width:0; }
+  .fixed.bottom-0 #selectedCount { font-size:19px !important; }
+  .fixed.bottom-0 > div > div:first-child > span { font-size:12px !important; white-space:nowrap; }
+  .fixed.bottom-0 button { white-space:nowrap; min-height:44px; }
+  .fixed.bottom-0 button[onclick="clearCurrentSelection()"] { font-size:11px !important; padding:0 2px; }
+  .fixed.bottom-0 button[onclick*="lumiSendVote"] { padding:10px 12px !important; font-size:13px !important; }
+  #lightboxModal { padding:12px !important; }
+  #lightboxModal > div { max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto !important; overscroll-behavior:contain; }
+  #lightboxModal button { white-space:nowrap; min-height:44px; }
+}
+@media (max-width: 360px) {
+  .fixed.bottom-0 > div { padding-inline: 7px !important; gap: 4px !important; }
+  .fixed.bottom-0 button[onclick*="lumiSendVote"] { padding-inline: 8px !important; }
+}
+</style></head>`);
 html=html.replace('</body>','<script src="./online.js?v=2"><'+'/script></body>');
 document.open(); document.write(html); document.close();
 }catch(e){document.getElementById('loading').textContent='載入失敗，請確認網路後重試。';document.getElementById('retry').hidden=false;}})();
