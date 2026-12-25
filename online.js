@@ -6,8 +6,8 @@ const name=document.getElementById('voterName');
 const status=document.getElementById('voterStatus');
 const group=name.parentElement;
 const label=document.createElement('label');
-label.htmlFor='familyCode';label.textContent='家人投票碼：';label.className='text-sm font-semibold text-[#3B322C]';
-const code=document.createElement('input');code.id='familyCode';code.type='password';code.autocomplete='off';code.placeholder='請輸入家人投票碼';code.maxLength=30;code.className=name.className;
+label.htmlFor='familyCode';label.textContent='專屬碼：';label.className='text-sm font-semibold text-[#3B322C]';
+const code=document.createElement('input');code.id='familyCode';code.type='password';code.autocomplete='off';code.placeholder='請輸入專屬碼';code.maxLength=30;code.className=name.className;
 group.insertBefore(label,status);group.insertBefore(code,status);
 name.maxLength=40;name.placeholder='請輸入自己的暱稱';
 const summary=document.getElementById('votersSummary');
@@ -45,11 +45,11 @@ renderProducts=function(){
 renderLeaderboard=function(){
  list.replaceChildren();
  if(!cloudStats){
-  summary.textContent='輸入家人投票碼，即可查看全體即時排行';
+  summary.textContent='輸入專屬碼，即可查看全體即時排行';
   if(badge)badge.textContent='待載入';
   const hint=document.createElement('div');hint.className='p-4 text-sm text-[#786D64]';hint.textContent='輸入投票碼後按「更新即時排行榜」，即可查看全體票數。';list.append(hint);return;
  }
- summary.textContent='目前已有 '+cloudStats.voters+' 位家人完成投票';
+ summary.textContent='目前已有 '+cloudStats.voters+' 位參與者完成投票';
  if(badge)badge.textContent='共 '+cloudStats.total+' 票';
  const ranked=computeStats().ranked;
  const cutoff=ranked[14]?.votes;
@@ -77,8 +77,8 @@ function applyStats(stats,passcode){
  rankStatus.textContent='已更新 '+new Date().toLocaleTimeString('zh-TW')+'｜同票並列，含第15名同票款';return true;
 }
 renderProducts();renderLeaderboard();
-status.textContent='同一位家人請使用固定暱稱；可重新投票更新結果';
-name.addEventListener('input',()=>{status.textContent='同一位家人請使用固定暱稱；可重新投票更新結果';receipt.textContent='請確認選擇後送出投票';});
+status.textContent='同一位參與者請使用固定暱稱；可重新投票更新結果';
+name.addEventListener('input',()=>{status.textContent='同一位參與者請使用固定暱稱；可重新投票更新結果';receipt.textContent='請確認選擇後送出投票';});
 function checkTicket(ticket) {
  return new Promise(resolve=>{
    const callback='lumiReceipt_'+crypto.randomUUID().replace(/-/g,'');
@@ -103,7 +103,7 @@ async function send(payload){
 async function readStats(){
  if(refreshing||busy)return;
  const passcode=code.value.trim();
- if(!passcode){rankStatus.textContent='請先輸入家人投票碼';code.focus();return;}
+ if(!passcode){rankStatus.textContent='請先輸入專屬碼';code.focus();return;}
  refreshing=true;refresh.disabled=true;rankStatus.textContent='正在查詢全體票數…';
  try{
   const result=await send({action:'stats',passcode});
@@ -122,7 +122,7 @@ window.lumiSendVote=async function(){
  if(busy)return;
  const raw=name.value.trim().normalize('NFKC');
  if(!raw||raw.length>40||/[<>\x00-\x1f]/.test(raw)){showToast('請輸入有效的暱稱');name.focus();return;}
- if(!code.value.trim()){showToast('請先輸入家人投票碼');code.focus();return;}
+ if(!code.value.trim()){showToast('請先輸入專屬碼');code.focus();return;}
  const choices=PRODUCTS.filter(p=>selectedIds.has(p.id)).map(p=>({id:String(p.id),code:String(p.code),name:p.name||'',category:p.category||''}));
  if(!choices.length){showToast('請至少勾選一款鞋子');return;}
  busy=true;submit.disabled=true;submit.textContent='正在送出…';summary.textContent='正在等待雲端收票確認';receipt.textContent='正在傳送，請先不要關閉網頁…';
