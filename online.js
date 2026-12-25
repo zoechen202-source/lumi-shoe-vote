@@ -9,6 +9,14 @@ const label=document.createElement('label');
 label.htmlFor='familyCode';label.textContent='投票驗證碼：';label.className='text-sm font-semibold text-[#3B322C]';
 const code=document.createElement('input');code.id='familyCode';code.type='password';code.autocomplete='off';code.placeholder='請輸入投票驗證碼';code.maxLength=30;code.className=name.className;
 group.insertBefore(label,status);group.insertBefore(code,status);
+const inviteCode=new URLSearchParams(location.hash.slice(1)).get('invite')||'';
+const inviteMode=inviteCode.length>0&&inviteCode.length<=30;
+if(inviteMode){
+ code.value=inviteCode;
+ label.hidden=true;label.style.display='none';
+ code.hidden=true;code.style.display='none';
+}
+
 name.maxLength=40;name.placeholder='請輸入自己的暱稱';
 const summary=document.getElementById('votersSummary');
 const submit=document.querySelector('button[onclick*="lumiSendVote"]');
@@ -45,9 +53,9 @@ renderProducts=function(){
 renderLeaderboard=function(){
  list.replaceChildren();
  if(!cloudStats){
-  summary.textContent='輸入投票驗證碼，即可查看全體即時排行';
+  summary.textContent=inviteMode?'正在載入全體即時排行…':'輸入投票驗證碼，即可查看全體即時排行';
   if(badge)badge.textContent='待載入';
-  const hint=document.createElement('div');hint.className='p-4 text-sm text-[#786D64]';hint.textContent='輸入投票驗證碼後按「更新即時排行榜」，即可查看全體票數。';list.append(hint);return;
+  const hint=document.createElement('div');hint.className='p-4 text-sm text-[#786D64]';hint.textContent=inviteMode?'正在載入票數，您可以先勾選喜歡的鞋款。':'輸入投票驗證碼後按「更新即時排行榜」，即可查看全體票數。';list.append(hint);return;
  }
  summary.textContent='目前已有 '+cloudStats.voters+' 位參與者完成投票';
  if(badge)badge.textContent='共 '+cloudStats.total+' 票';
@@ -144,4 +152,5 @@ window.lumiSendVote=async function(){
  }catch(err){receipt.textContent='網路異常，尚未確認收票。請以相同暱稱重試。';summary.textContent='尚未確認收票';}
  finally{busy=false;submit.disabled=false;submit.textContent='送出我的投票 ✓';}
 };
+if(inviteMode)readStats();
 })();
