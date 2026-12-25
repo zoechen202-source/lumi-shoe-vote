@@ -47,7 +47,7 @@ html=html.replace('</head>', `<style id="lumi-mobile-layout">
   .fixed.bottom-0 button[onclick*="lumiSendVote"] { padding-inline: 8px !important; }
 }
 </style></head>`);
-html=html.replace('</body>','<script src="./online.js?v=3"><'+'/script></body>');
+html=html.replace('</body>','<script src="./online.js?v=4"><'+'/script></body>');
 document.open(); document.write(html); document.close();
 }catch(e){document.getElementById('loading').textContent='載入失敗，請確認網路後重試。';document.getElementById('retry').hidden=false;}})();
 </script></body></html>
